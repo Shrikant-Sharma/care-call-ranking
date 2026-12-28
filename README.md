@@ -14,6 +14,7 @@ python -m pip install -r requirements.txt
 python pipeline/get_data.py
 python pipeline/build.py
 python -m unittest discover -s tests
+python pipeline/risk.py
 ```
 
-See the [coverage counts](results/coverage.md), [decisions](DECISIONS.md), [prompt log](PROMPTS.md) and [optional Terraform setup](infra/README.md). The MIT license covers the project code. CMS data and third-party code sets are separate.
+The [risk comparison](results/risk.md) shows how many subsequent stays each list captured. See the [coverage counts](results/coverage.md), [decisions](DECISIONS.md), [prompt log](PROMPTS.md) and [optional Terraform setup](infra/README.md). The MIT license covers the project code. CMS data and third-party code sets are separate.
