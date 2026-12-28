@@ -1,0 +1,29 @@
+# Inputs, member-level outputs, local database and temporary spills
+data/
+*.duckdb*
+*.parquet
+*.csv
+*.zip
+*.pkl
+*.joblib
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Terraform and local credentials
+.terraform/
+*.tfstate*
+*.tfvars*
+*.tfplan
+crash*.log
+.env*
+*.pem
+*.key
+*.p12
+*.json
+.gcloud/
+credentials*
+secrets.toml
