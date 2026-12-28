@@ -20,6 +20,8 @@ def report(folder, estimates, truth, loss, best, overlap):
               "A prior stay rules out gain, otherwise a drug gap helps most")
     plot(folder / "lists.png", estimates[:, :, :n], truth[:, :, :n])
     averages = truth[:, :, :n].mean(axis=0)
+    # The README compares usable rules. The hindsight bound below is different.
+    behind = averages.max(axis=1) - averages[:, rules.index("Risk")]
     worst = loss[:, :, :n].mean(axis=0).max(axis=0)
     most_robust = int(worst.argmin())
     null = estimates[:, 2, :n].mean(axis=0)
@@ -46,6 +48,10 @@ def report(folder, estimates, truth, loss, best, overlap):
         lines.append(f"| {name} | {titles[w]} | {label} ({averages[w, top]:.1f}) | "
                      f"{averages[w, 3]:.1f} | {averages[w, 5]:.1f} | {averages[w, 6]:.1f} |")
     lines += [
+        "", f"Risk finished within **{behind.max():.1f} stays per {cfg.SCALE:,} offers** of the "
+        f"highest simulated mean among the seven lists in every world at {cfg.CALLS} calls per month. "
+        "This comparison uses unrounded means and the invented effects. "
+        "The [proposal](../DECISIONS.md) to draw 100 calls from the highest-risk 120 was not tested.",
         "", f"**The lottery is noisy.** {zero} of {lo.size} lottery intervals include zero. "
         f"In world C the true effect is exactly zero, but the mean estimate for {rules[noisy]} "
         f"is {null[noisy]:.1f}. Treat a difference in simulated truth as a property of the "

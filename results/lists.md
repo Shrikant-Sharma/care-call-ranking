@@ -13,6 +13,8 @@ The simulation uses a drug gap to set the chance of an answer and the gain in wo
 | C | Calls do nothing | All seven tied (0.0) | 0.0 | 0.0 | 0.0 |
 | D | A prior stay rules out gain, otherwise a drug gap helps most | Learned benefit, told about drug gaps (36.0) | 27.4 | 36.0 | 24.7 |
 
+Risk finished within **10.2 stays per 1,000 offers** of the highest simulated mean among the seven lists in every world at 100 calls per month. This comparison uses unrounded means and the invented effects. The [proposal](../DECISIONS.md) to draw 100 calls from the highest-risk 120 was not tested.
+
 **The lottery is noisy.** 28 of 28 lottery intervals include zero. In world C the true effect is exactly zero, but the mean estimate for Risk × reach is 18.1. Treat a difference in simulated truth as a property of the chosen formulas and this group of members.
 
 ![Four worlds comparing mean lottery estimates with simulated truth](lists.png)

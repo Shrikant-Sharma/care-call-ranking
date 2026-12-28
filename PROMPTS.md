@@ -66,4 +66,4 @@ Added a seventh rule using only the risk inputs and compared both learned lists 
 
 > Use your B and D sentence. Keep the 100-of-120 draw as my proposal and take out “as my own results show”. Commit, then do steps 7 and 8, one commit each. Stop before step 9. Keep Google and terraform apply on hold.
 
-Recorded the risk decision and the proposed draw, with the seven-rule Streamlit page and one-page README to follow.
+Recorded the risk decision and proposed draw, built the seven-rule Streamlit page and wrote the project README.
