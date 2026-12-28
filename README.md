@@ -25,7 +25,7 @@ I choose risk because I can start without a call experiment. I rank members on t
 | [Monthly records](results/coverage.md) | SQL turns 1.9 million claim lines into claims, hospital stays and one row per eligible member and month. Rankings use only what the plan knew that day. |
 | [Risk](results/risk.md) | Logistic regression and boosted trees predict a stay within 90 days. Test members were absent from training. |
 | [Benefit](docs/lottery.md) | Two models learn from random offers to predict stays with and without a call. Both use the same lottery. |
-| [BigQuery](infra/README.md) | The optional cloud check compares row counts and checksums with DuckDB. The cloud run is still open. |
+| [BigQuery](results/bigquery.md) | The same SQL ran in the BigQuery sandbox and DuckDB. Row counts and checksums matched for all nine tables. |
 | [Page](page/app.py) | Streamlit reads a small saved summary. Change the world or call capacity and see where a fictional member ranks. |
 
 Synthetic claims cannot establish risk for real people or tell us how many stays calls would prevent.

@@ -95,3 +95,15 @@ Shrikant Sharma drafted [the second brief](BRIEF_2.md) with Claude on December 2
 > Do step 3 now and leave step 2 open. I'm making the Google project in the meantime and will send you its ID. Do step 2 before anything goes public.
 
 Verified the sample in a fresh clone, passed all 49 tests, opened the local page and checked Git history. The Google run and publication remain on hold.
+
+## 2026-12-28 16:54 UTC−05:00
+
+> Step 2 now. The project ID is care-call-ranking, without billing. Install what is missing, tell me when to sign in, and show me the plan before terraform apply.
+
+Prepared the local tools for the unbilled project and kept Terraform apply on hold for plan approval.
+
+## 2026-12-28 17:18 UTC−05:00
+
+> The plan is right: three new datasets, raw, clean and marts, and nothing else. Yes, apply it. Billing is now disabled for this project, so it is a BigQuery sandbox. Then load the raw tables, run the SQL there, compare all nine tables with DuckDB and commit results/bigquery.md. If Google asks for billing or an upgrade, stop and tell me.
+
+Applied the approved plan, loaded the three raw tables once and ran the SQL in BigQuery. [All nine row counts and checksums matched DuckDB](results/bigquery.md).
