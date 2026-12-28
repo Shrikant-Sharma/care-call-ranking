@@ -13,7 +13,10 @@ RISK_MODEL = dict(max_leaf_nodes=15, learning_rate=0.07, max_iter=100,
                   l2_regularization=1, early_stopping=False, random_state=SPLIT_SEED)
 LOT_DRAWS, LOT_SEED = 200, 14159      # By lot in the risk report
 RISK_BOOTSTRAPS = 500
-SEED, REPEATS = 65017, 200
+# Raised from 200 to 2,000 on December 28, 2026, after the results were seen.
+# The mean of 200 lotteries still moved by about 7 stays from one set of
+# draws to the next, too much for a mean that is compared with the truth.
+SEED, REPEATS = 65017, 2_000
 # Each repeat uses independent streams for training, test and random ranking.
 STREAMS = ("train", "test", "ranking")
 CALLS, WAIT_DAYS, SCALE = 100, 90, 1000

@@ -67,3 +67,25 @@ Added a seventh rule using only the risk inputs and compared both learned lists 
 > Use your B and D sentence. Keep the 100-of-120 draw as my proposal and take out “as my own results show”. Commit, then do steps 7 and 8, one commit each. Stop before step 9. Keep Google and terraform apply on hold.
 
 Recorded the risk decision and proposed draw, built the seven-rule Streamlit page and wrote the project README.
+
+## 2026-12-28 08:02 UTC−05:00
+
+> Three things before step 9 of BRIEF.md.\
+> \
+> 1\. In results/lists.png every lottery estimate lies to the right of the truth, also in world C, where the truth is zero. That looks like a wrong estimator. Claude ran 10,000 repeats: for spending, stay count and risk the mean lands within 1.3 of the truth in every world. So the estimator is right, and 200 repeats are too few for a mean. Set REPEATS in pipeline/settings.py to 2,000, change no other setting, and run lists.py and page_data.py again. Say beside the setting and in docs/lottery.md: raised from 200 on December 28, 2026, after the results were seen, because the mean of 200 repeats still moved by about 7. In results/lists.md, say that the means now lie within about 5 of the truth for every rule and world, and that a single lottery still can't separate the rules. My decision stays. If a number in README.md or DECISIONS.md moves, tell me.\
+> \
+> 2\. README.md, first section: put the risk result before "It depends on how calls work", with the numbers from results/risk.md: "On members the model never saw, monthly lists of 100 held 401 of the 757 hospital stays of 2022 (53%). Ranking by last year's visits held 362, by last year's spending 306, a draw by lot 118."\
+> \
+> 3\. Write run_all.py. It makes every file in results/ again and runs the tests.\
+> \
+> Then do step 9: a fresh clone in a new folder, run_all.py and all tests there, the page opened once, and the whole history searched for keys, passwords and data rows. Tell me what a stranger would find wrong or unclear. Keep Google and terraform apply on hold. Stop before the repository goes public and wait for my yes.
+
+Raised the lottery repeats to 2,000, kept the decision and other settings, and put the risk result first.
+
+## 2026-12-28 08:04 UTC−05:00
+
+> care-call-ranking_last-steps.zip is in my Downloads folder. Claude wrote the files in it.\
+> \
+> Unzip it outside the project, read BRIEF_2.md inside, and do its steps in order. Wait at every STOP. Nothing goes public before my yes.
+
+Shrikant Sharma drafted [the second brief](BRIEF_2.md) with Claude on December 28, 2026. Claude wrote the accompanying files. Codex reviewed them and ran the full local build and tests.

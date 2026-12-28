@@ -67,7 +67,7 @@ def plot(path, estimate, truth):
                         ha="right", va="center", fontsize=11, color=color)
 
     coverage = cfg.QUANTILES[1] - cfg.QUANTILES[0]
-    fig.text(.04, .038, f"Means across {cfg.REPEATS} repeats. See lists.md for {coverage:.0%} repeat intervals. "
+    fig.text(.04, .038, f"Means across {cfg.REPEATS:,} repeats. See lists.md for {coverage:.0%} repeat intervals. "
              "Negative lottery estimates can occur by chance. The simulation cannot establish real call effects.",
              color=muted, fontsize=10.5)
     fig.savefig(path, dpi=160, facecolor="white")

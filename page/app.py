@@ -69,7 +69,7 @@ st.html(f"""
     <tbody>{''.join(result_row(n, row) for n, row in zip(names, rows))}</tbody>
   </table>
   <p class="fine">Truth uses the invented probabilities. The estimate uses the lottery.
-     The range covers the middle 95% of {data["repeats"]} repeats with the same people.
+     The range covers the middle 95% of {data["repeats"]:,} repeats with the same people.
      These results cannot show whether real calls work.</p>
 </section>""")
 

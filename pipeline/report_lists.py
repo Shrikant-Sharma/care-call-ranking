@@ -28,6 +28,7 @@ def report(folder, estimates, truth, loss, best, overlap):
     lo, hi = np.quantile(estimates[:, :, :n], cfg.QUANTILES, axis=0)
     zero = ((lo <= 0) & (hi >= 0)).sum()
     noisy = int(np.abs(null).argmax())
+    gap = np.abs(estimates[:, :, :n].mean(axis=0) - averages).max()
     lines = [
         "# Which members would make the call list?", "",
         "All people and call effects are made up. No real calls took place. The comparison cannot "
@@ -52,10 +53,12 @@ def report(folder, estimates, truth, loss, best, overlap):
         f"highest simulated mean among the seven lists in every world at {cfg.CALLS} calls per month. "
         "This comparison uses unrounded means and the invented effects. "
         "The [proposal](../DECISIONS.md) to draw 100 calls from the highest-risk 120 was not tested.",
-        "", f"**The lottery is noisy.** {zero} of {lo.size} lottery intervals include zero. "
-        f"In world C the true effect is exactly zero, but the mean estimate for {rules[noisy]} "
-        f"is {null[noisy]:.1f}. Treat a difference in simulated truth as a property of the "
-        "chosen formulas and this group of members.", "",
+        "", f"**One lottery can't separate the rules.** {zero} of {lo.size} lottery intervals "
+        f"include zero. Averaged over {cfg.REPEATS:,} lotteries, the estimate comes within "
+        f"{gap:.1f} of the truth for every rule and world. All rules share the same lotteries, "
+        "so their errors can move together. In world C, where no call helps, "
+        f"the average farthest from zero is {null[noisy]:.1f} ({rules[noisy]}). Treat a difference in "
+        "simulated truth as a property of the chosen formulas and this group of members.", "",
         "![Four worlds comparing mean lottery estimates with simulated truth](lists.png)", "",
         "## If the world is unknown", "",
         "One way to compare the rules is to look at each rule's largest mean loss across worlds. "
@@ -71,7 +74,7 @@ def report(folder, estimates, truth, loss, best, overlap):
     lines += [
         "", "## Lottery estimates and truth", "",
         f"All entries are per {cfg.SCALE:,} offers. Values are means with the middle 95% of "
-        f"{cfg.REPEATS} repeated lotteries in brackets. Each repeat redraws the schedules, offers, "
+        f"{cfg.REPEATS:,} repeated lotteries in brackets. Each repeat redraws the schedules, offers, "
         "answers and removals, refits the reach and benefit models, and redraws the random lists. "
         "Members and recorded claims stay fixed. These intervals describe variation between repeats. "
         "A single number means the value did not vary.", "",

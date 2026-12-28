@@ -40,4 +40,8 @@ Average the two predictions in each arm. Rank by predicted count without an offe
 
 Both versions fit the same two methods on identical training draws, with identical smoothing, penalties and blend weights. All seven lists are fixed before scoring. The original common evaluation adjustment still uses the flag, but cannot affect who gets selected.
 
+## How many repeats
+
+I raised the repeats from 200 to 2,000 on December 28, 2026, after I had seen the results. Averaged over 200 lotteries, an estimate still moved by about 7 stays per 1,000 offers from one set of draws to the next. In the first run, 27 of the 28 averages lay above the truth. That looked like a wrong estimator. A [test](../tests/test_lists.py) shows how the estimator recovers the truth on average in a small example even when both models are wrong. With 2,000 repeats the [averages](../results/lists.md) lie close to the truth. No other setting changed, and neither did my decision.
+
 Run `python pipeline/simulate.py` for a single training draw and a check that both learners score the entire test group. No individual lottery record is written to Git.
