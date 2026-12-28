@@ -45,3 +45,25 @@ Recorded the reason for the waiting period between calls.
 > Stop at the question in step 6. I'll answer it tomorrow.
 
 Corrected the credits and risk comparison, froze the lottery settings and compared six lists in four worlds.
+
+## 2026-12-27 20:46 UTC−05:00
+
+> Before my answer, one fair comparison is missing. The learned list is told about drug gaps, and that is exactly what the made-up formula uses. In real life nobody could tell it that.\
+> \
+> 1\. Add a seventh rule, "Learned benefit, general inputs": the same two learners and the same lotteries, but only with the 16 inputs of the risk model, without the drug gap flag and without cells built on it. Write its settings into settings.py before you see its result. Rename the present rule "Learned benefit, told about drug gaps".\
+> 2\. Put the new rule into every table and into the picture, and say in results/lists.md and docs/lottery.md why both are there. Change nothing else.\
+> \
+> My answer to the question in step 6, for DECISIONS.md, word for word:\
+> "I take the risk list. It works from the first month without an experiment, and in my four worlds it is never more than about 10 stays in 1,000 calls behind the best list.\
+> The learned list beats it in two worlds only when it is told in advance what to look for. In real life nobody can tell it that.\
+> I also keep measuring. Each month I take the 120 people at highest risk and draw the 100 calls among them. The 20 who are left out show what happens without a call. One year of that is not enough for a plan this small, as my own results show, so the draw has to go on. Drafted with Claude."\
+> \
+> If the new table does not support this answer, stop and tell me. Otherwise commit, then do steps 7 and 8, one commit each. Stop before step 9. Keep Google and terraform apply on hold.
+
+Added a seventh rule using only the risk inputs and compared both learned lists on the same lotteries.
+
+## 2026-12-27 21:01 UTC−05:00
+
+> Use your B and D sentence. Keep the 100-of-120 draw as my proposal and take out “as my own results show”. Commit, then do steps 7 and 8, one commit each. Stop before step 9. Keep Google and terraform apply on hold.
+
+Recorded the risk decision and the proposed draw, with the seven-rule Streamlit page and one-page README to follow.

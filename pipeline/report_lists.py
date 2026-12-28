@@ -30,16 +30,21 @@ def report(folder, estimates, truth, loss, best, overlap):
         "# Which members would make the call list?", "",
         "All people and call effects are made up. No real calls took place. The comparison cannot "
         "show whether outreach prevents hospital stays.", "",
-        f"With {cfg.CALLS} places per month in {cfg.TEST_YEAR}, the best of the six rules changed "
+        f"With {cfg.CALLS} places per month in {cfg.TEST_YEAR}, the best of the seven rules changed "
         "with the assumed effect. The table uses the simulator's mean number of stays avoided per "
         f"{cfg.SCALE:,} offers. Unanswered calls use a place.", "",
-        "| World | Assumption | Highest mean in the simulation | Stays avoided |",
-        "| --- | --- | --- | ---: |",
+        "The simulation uses a drug gap to set the chance of an answer and the gain in worlds B and D. "
+        "One learned list gets that exact flag. The other gets only the 16 risk inputs, including "
+        "drug counts and days covered. Both see the same lotteries. The comparison checks how well "
+        "the method ranks members without advance knowledge of the gap definition.", "",
+        f"| World | Assumption | Highest mean in the simulation | Risk | {rules[5]} | {rules[6]} |",
+        "| --- | --- | --- | ---: | ---: | ---: |",
     ]
     for w, name in enumerate(cfg.WORLDS):
         top = averages[w].argmax()
-        label = "All six tied" if np.ptp(averages[w]) < 1e-9 else rules[top]
-        lines.append(f"| {name} | {titles[w]} | {label} | {averages[w, top]:.1f} |")
+        label = "All seven tied" if np.ptp(averages[w]) < 1e-9 else rules[top]
+        lines.append(f"| {name} | {titles[w]} | {label} ({averages[w, top]:.1f}) | "
+                     f"{averages[w, 3]:.1f} | {averages[w, 5]:.1f} | {averages[w, 6]:.1f} |")
     lines += [
         "", f"**The lottery is noisy.** {zero} of {lo.size} lottery intervals include zero. "
         f"In world C the true effect is exactly zero, but the mean estimate for {rules[noisy]} "
@@ -93,15 +98,18 @@ def report(folder, estimates, truth, loss, best, overlap):
         lines.append(f"| {rules[i]} and {rules[j]} | {cells} |")
     lines += [
         "", "## How the benefit models compare", "",
-        "The sixth rule averages the two models' predicted counts in each arm before ranking. "
-        "Here is what each would have achieved on its own, in simulated stays avoided per 1,000 offers. "
-        "Both use the same training lotteries. Neither sees the test outcomes.", "",
-        "| Prediction method | A | B | C | D |",
-        "| --- | ---: | ---: | ---: | ---: |",
+        "Each learned rule averages the two models' predicted counts in each arm before ranking. "
+        "The general version removes the gap split from the separate models. Its single model uses "
+        "all 16 risk inputs, so differences reflect the whole input choice. "
+        "Both use the same training lotteries. Neither sees the test outcomes. "
+        "Entries are simulated stays avoided per 1,000 offers.", "",
+        "| Rule | Prediction method | A | B | C | D |",
+        "| --- | --- | ---: | ---: | ---: | ---: |",
     ]
-    for i, label in enumerate(("Equal blend", "Separate arm models", "One model with offer"), start=n-1):
-        cells = " | ".join(summary(col) for col in truth[:, :, i].T)
-        lines.append(f"| {label} | {cells} |")
+    for rule, indices in ((rules[5], (5, n, n+1)), (rules[6], (6, n+2, n+3))):
+        for i, label in zip(indices, ("Equal blend", "Separate arm models", "One model with offer")):
+            cells = " | ".join(summary(col) for col in truth[:, :, i].T)
+            lines.append(f"| {rule} | {label} | {cells} |")
     lines += [
         "", "## How the comparison works", "",
         "- Models learn on training members through 2020. The 2022 test members never enter a fit. "
@@ -111,7 +119,9 @@ def report(folder, estimates, truth, loss, best, overlap):
         "- Each rule starts in January with an empty call history and selects from all eligible "
         "test members, regardless of their inclusion in the evaluation lottery. An offer blocks "
         "the member for 90 days. A member can return on day 90. Recorded histories stay fixed.", "",
-        "- To estimate a list's effect, start with the two predicted counts for each selected "
+        "- After locking the seven lists, use the same original gap-aware predictions for all "
+        "lottery estimates so the same selection always receives the same score. "
+        "To estimate a list's effect, start with the two predicted counts for each selected "
         "member-month, control minus offer. For a control in the test lottery, add "
         "`8 × (observed stays − predicted control stays)`. For an offered member, subtract "
         "`8 × (observed stays − predicted offered stays)`. The weight is eight "

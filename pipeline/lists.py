@@ -1,6 +1,6 @@
 """Score fixed-capacity lists on independent test lotteries, then reveal truth."""
 from risk import ROOT, features, stay_score
-from simulate import Lottery, cohorts, fit, streams
+from simulate import Lottery, cohorts, fit, fit_counts, general_inputs, streams
 import settings as cfg
 
 import numpy as np
@@ -91,6 +91,7 @@ def run():
     train, test = cohorts()
     days, panel = calendar(test)
     x, z = cfg.design(train), cfg.design(test)
+    plain_train, plain_test = general_inputs(train), general_inputs(test)
     training, evaluation = Lottery(train), Lottery(test)
     model = HistGradientBoostingClassifier(**cfg.RISK_MODEL).fit(features(train), train.target)
     risk = model.predict_proba(features(test))[:, 1]
@@ -98,9 +99,9 @@ def run():
     prior = select(days, panel, stay_score(test))
     sickest = select(days, panel, risk)
 
-    # Keep the two individual learners as diagnostics outside the six rules.
+    # Keep each pair of individual learners as diagnostics outside the seven rules.
     nw, nr = len(cfg.WORLDS), len(cfg.RULES)
-    shape = (cfg.REPEATS, nw, nr + 2)
+    shape = (cfg.REPEATS, nw, nr + 4)
     choices = np.empty((*shape, len(days) * cfg.CALLS), dtype=np.int32)
     estimates = np.empty(shape)
     overlap = np.empty((cfg.REPEATS, nw, nr, nr))
@@ -108,18 +109,20 @@ def run():
         rng = streams(rep)
         trial = training.draw(rng["train"])
         reach, separate, pooled, blend = fit(x, z, trial)
+        arms, single, general = fit_counts(plain_train, plain_test, trial)
         lot = select(days, panel, rng["ranking"].random(len(test)))
         reachable = select(days, panel, risk * reach)
         for w in range(nw):
             predicted = [select(days, panel, pred[0, :, w] - pred[1, :, w])
-                         for pred in (blend, separate, pooled)]
+                         for pred in (blend, general, separate, pooled, arms, single)]
             choices[rep, w] = [lot, spending, prior, sickest, reachable, *predicted]
             # A row index identifies both a member and a calendar month.
             names = np.zeros((nr, len(test)), dtype=np.float64)
             names[np.arange(nr)[:, None], choices[rep, w, :nr]] = 1
             overlap[rep, w] = (names @ names.T) / len(days)
 
-        # No ranking reads either assignment or outcome from the test lottery.
+        # Compare identical choices identically. All seven lists are locked
+        # before applying the original common test-lottery correction.
         effect = estimate_effect(evaluation.draw(rng["test"]), blend)
         for w in range(nw):
             estimates[rep, w] = effect[choices[rep, w], w].mean(axis=1) * cfg.SCALE

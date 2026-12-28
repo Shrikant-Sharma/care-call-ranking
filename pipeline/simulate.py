@@ -5,7 +5,7 @@ import duckdb
 import numpy as np
 
 import settings as cfg
-from risk import ROOT, split
+from risk import FEATURES, ROOT, features, split
 
 
 def cohorts():
@@ -86,12 +86,25 @@ def ridge(x, y):
 
 def fit(train_design, test_design, trial):
     """Use only training lottery labels. Output shapes are arm, test row, world."""
-    cells, single, reach = (a[trial.rows] for a in train_design)
-    test_cells, test_single, test_reach = test_design
-    offered, y = trial.offered, trial.observed
+    reach, test_reach = train_design[2][trial.rows], test_design[2]
+    offered = trial.offered
     # An unoffered member had no opportunity to answer.
     reach_coef = ridge(reach[offered], trial.answered[offered].astype(float))
     predicted_reach = np.clip(test_reach @ reach_coef, 0, 1)
+    return predicted_reach, *fit_counts(train_design[:2], test_design[:2], trial)
+
+
+def general_inputs(rows):
+    # Pass only the risk model's columns across the input boundary.
+    history = rows[FEATURES]
+    return cfg.general_design(history, features(history))
+
+
+def fit_counts(train_design, test_design, trial):
+    """Use exactly the same two estimators for each set of history inputs."""
+    cells, single = (a[trial.rows] for a in train_design)
+    test_cells, test_single = test_design
+    offered, y = trial.offered, trial.observed
 
     # T learner. Estimate separate smoothed mean counts in each history cell.
     arms = []
@@ -109,7 +122,7 @@ def fit(train_design, test_design, trial):
     pooled = np.maximum(0, [test_single @ base, test_single @ (base + increment)])
     separate = np.stack(arms)
     blended = cfg.T_WEIGHT * separate + (1 - cfg.T_WEIGHT) * pooled
-    return predicted_reach, separate, pooled, blended
+    return separate, pooled, blended
 
 
 def streams(repeat):

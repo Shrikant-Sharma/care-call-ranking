@@ -25,8 +25,10 @@ def plot(path, estimate, truth):
     pad = max(high - low, 1) * .05
     ticks = MaxNLocator(nbins=5).tick_values(low, high)
     ticks = ticks[(ticks >= low - pad / 2) & (ticks <= high + pad / 2)]
-    y = np.arange(len(cfg.RULES))[::-1]
-    fig, axes = plt.subplots(2, 2, figsize=(15.5, 9.5), facecolor="white")
+    labels = [rule.replace(", ", ",\n") for rule in cfg.RULES]
+    heights = np.array([1 + .65 * label.count("\n") for label in labels])
+    y = heights.sum() - heights.cumsum() + heights / 2
+    fig, axes = plt.subplots(2, 2, figsize=(15.5, 11.5), facecolor="white")
     fig.subplots_adjust(left=.14, right=.87, bottom=.12, top=.748, hspace=.73, wspace=.93)
     fig.text(.04, .937, f"Hospital stays avoided per {cfg.SCALE:,} call offers",
              color=ink, fontsize=23, weight="bold")
@@ -46,8 +48,8 @@ def plot(path, estimate, truth):
                      pad=39, color=ink, fontsize=15, weight="bold")
         ax.set_xlim(low - pad, high + pad)
         ax.set_xticks(ticks)
-        ax.set_ylim(-.5, len(y) - .5)
-        ax.set_yticks(y, cfg.RULES, color=ink, fontsize=11)
+        ax.set_ylim(0, heights.sum())
+        ax.set_yticks(y, labels, color=ink, fontsize=11, va="center")
         ax.tick_params(axis="x", colors=muted, labelsize=10, length=0, pad=6)
         ax.tick_params(axis="y", length=0, pad=10)
         ax.spines[:].set_visible(False)

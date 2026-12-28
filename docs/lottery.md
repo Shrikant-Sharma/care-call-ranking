@@ -27,9 +27,17 @@ For an answered offer, independently remove each recorded stay starting in the n
 
 Only the training lottery supplies labels. The reach regression fits answer indicators among offered members. The two benefit methods predict **counts remaining** from pre-ranking history, randomized offer and observed stay counts. They never get the gain, the true reach probability, the untreated outcome of an offered person or the number removed.
 
-- The separate models estimate mean counts by prior stays, visit frequency and drug gap in each arm. Small cells shrink toward that arm's overall mean.
+- The separate models estimate mean counts by prior stays and visit frequency in each arm. The original version also splits these groups by drug gap. Small cells shrink toward that arm's overall mean.
 - The single model is a ridge regression with the offer and its interactions with history. Predicted counts have a lower bound of zero.
 
 Average the two predictions in each arm. Rank by predicted count without an offer minus predicted count with an offer. This already includes missed calls. Multiplying by reach again would double-count them. Neither learner changes subsequent claim histories.
+
+## Why compare two learned lists?
+
+**Learned benefit, told about drug gaps** gets the precise flag that affects reach in the simulation and sets the gain in B and D. In practice, an analyst may not know in advance which signals matter or how to define them.
+
+**Learned benefit, general inputs** uses only the risk model's 16 history measures. The separate models keep the prior-stay and visit groups with no gap split. The single model uses the same 16 transformed inputs as the risk model, plus the offer and its interactions. Drug counts and days covered remain available. The comparison tests the full input choice, since the single model also gains other ordinary history measures.
+
+Both versions fit the same two methods on identical training draws, with identical smoothing, penalties and blend weights. All seven lists are fixed before scoring. The original common evaluation adjustment still uses the flag, but cannot affect who gets selected.
 
 Run `python pipeline/simulate.py` for a single training draw and a check that both learners score the entire test group. No individual lottery record is written to Git.

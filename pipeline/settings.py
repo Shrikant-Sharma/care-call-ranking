@@ -21,7 +21,8 @@ PHASES = 4       # uniform calendar phase, redrawn per member per repeat
 OFFER = 0.5      # randomize rounding for odd monthly pools
 QUANTILES = (0.025, 0.975)
 WORLDS = ("A", "B", "C", "D")
-RULES = ("By lot", "Spending", "Stay count", "Risk", "Risk × reach", "Learned benefit")
+RULES = ("By lot", "Spending", "Stay count", "Risk", "Risk × reach",
+         "Learned benefit, told about drug gaps", "Learned benefit, general inputs")
 # Resolve stay count ties by spending, then all remaining ties by the step 4
 # seeded member shuffle. Each rule enforces its own wait across the year.
 # Truth = original starts * reach * gain. Maximize that sum over the whole
@@ -39,7 +40,7 @@ VISIT_CUT = 3
 STAY_CAP = 3
 T_PRIOR = 40.0  # pseudo-observations at the arm mean per cell
 RIDGE = 50.0    # intercept unpenalized, all other coefficients penalized
-T_WEIGHT = 0.5  # equally weight the two count predictions for the sixth rule
+T_WEIGHT = 0.5  # equally weight the two count predictions for both learned rules
 
 
 def reach_probability(x):
@@ -74,3 +75,18 @@ def design(x):
                               gap * (prior == 0), np.log1p(x.visits_12),
                               np.log1p(x.spend_12), np.log1p(x.stays_3)])
     return cells, single, reach
+
+
+def general_design(history, risk_inputs):
+    """Only risk.FEATURES and their exact risk.features() transformations.
+
+    Keep the original prior-stay and visit splits, removing the gap split.
+    Use all 16 risk inputs plus an intercept in the single model. As before,
+    interact every column with offer and use T_PRIOR, RIDGE and T_WEIGHT.
+    Use the same draws, tie order and post-ranking evaluation for all rules.
+    """
+    cap = np.minimum(history.stays_12.to_numpy(), STAY_CAP)
+    frequent = (history.visits_12 >= VISIT_CUT).to_numpy()
+    cells = 2 * cap + frequent
+    single = np.column_stack([np.ones(len(history)), risk_inputs])
+    return cells, single

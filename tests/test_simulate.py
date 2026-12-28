@@ -8,7 +8,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 import settings as cfg
-from simulate import Lottery, fit, streams
+from simulate import Lottery, fit, fit_counts, general_inputs, streams
+from risk import FEATURES, features
 
 
 def histories():
@@ -76,3 +77,21 @@ class TestLottery(unittest.TestCase):
         self.assertTrue((gain["C"] == 0).all())
         self.assertTrue((gain["D"][2:] == 0).all())
         self.assertEqual(gain["D"].argmax(), 1)
+
+    def test_general_learners_have_only_risk_inputs(self):
+        rows = self.rows.copy()
+        for name in set(FEATURES) - set(rows.columns):
+            rows[name] = np.arange(len(rows)) % 7
+        design = general_inputs(rows)
+        restricted = general_inputs(rows[FEATURES])
+        changed = general_inputs(rows.assign(gap=~rows.gap, stay_starts=999))
+        for x, y, z in zip(design, restricted, changed):
+            np.testing.assert_array_equal(x, y)
+            np.testing.assert_array_equal(x, z)
+        cells, single = design
+        np.testing.assert_array_equal(cells, cfg.design(rows)[0] // 2)
+        self.assertEqual(single.shape[1], 17)
+        np.testing.assert_array_equal(single[:, 1:], features(rows))
+        original = fit_counts(design, design, self.trial)
+        for a, b in zip(original, fit_counts(changed, changed, self.trial)):
+            np.testing.assert_array_equal(a, b)

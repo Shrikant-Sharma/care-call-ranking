@@ -15,3 +15,13 @@ There are only 100 places. Without a wait, the same sickest people would fill th
 ## Simulate the effect of a call
 
 No public claims data says who got a call, so its effect can't be measured there. I make the effect up, write the formula down, and run it in four worlds, one of them with no effect at all. That can't show whether calls work. It shows which way of choosing people holds up when I don't know how calls work, and it lets me check every estimate against a truth I know. Drafted with Claude.
+
+## When I don't know the world
+
+I take the risk list. It works from the first month without an experiment, and in my four worlds it is never more than about 10 stays in 1,000 calls behind the best list.
+
+In worlds B and D, the learned list beats risk only when it is told in advance what to look for. In real life nobody can tell it that.
+
+### My proposal for measuring the effect
+
+I also keep measuring. Each month I take the 120 people at highest risk and draw the 100 calls among them. The 20 who are left out show what happens without a call. One year of that is not enough for a plan this small, so the draw has to go on. Drafted with Claude.
