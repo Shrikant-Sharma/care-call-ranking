@@ -89,3 +89,9 @@ Raised the lottery repeats to 2,000, kept the decision and other settings, and p
 > Unzip it outside the project, read BRIEF_2.md inside, and do its steps in order. Wait at every STOP. Nothing goes public before my yes.
 
 Shrikant Sharma drafted [the second brief](BRIEF_2.md) with Claude on December 28, 2026. Claude wrote the accompanying files. Codex reviewed them and ran the full local build and tests.
+
+## 2026-12-28 14:43 UTC−05:00
+
+> Do step 3 now and leave step 2 open. I'm making the Google project in the meantime and will send you its ID. Do step 2 before anything goes public.
+
+Verified the sample in a fresh clone, passed all 49 tests, opened the local page and checked Git history. The Google run and publication remain on hold.
