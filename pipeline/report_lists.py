@@ -13,6 +13,11 @@ def summary(x):
     return avg if np.ptp(x) < 1e-9 else f"{avg} [{low:.1f}, {high:.1f}]"
 
 
+def includes_zero(x):
+    low, high = np.quantile(x, cfg.QUANTILES)
+    return low <= 0 <= high
+
+
 def report(folder, estimates, truth, loss, best, overlap):
     rules = cfg.RULES
     n = len(rules)
@@ -25,8 +30,13 @@ def report(folder, estimates, truth, loss, best, overlap):
     worst = loss[:, :, :n].mean(axis=0).max(axis=0)
     most_robust = int(worst.argmin())
     null = estimates[:, 2, :n].mean(axis=0)
-    lo, hi = np.quantile(estimates[:, :, :n], cfg.QUANTILES, axis=0)
-    zero = ((lo <= 0) & (hi >= 0)).sum()
+    # Every list is scored on the same test lottery, so compare two lists inside a lottery first
+    # and look at the spread of that difference. Separate intervals would overstate the noise.
+    against = estimates[:, :, :n] - estimates[:, :, [rules.index("Risk")]]
+    others = [i for i in range(n) if rules[i] != "Risk"]
+    tied = sum(includes_zero(estimates[:, w, i] - estimates[:, w, j])
+               for w in range(len(cfg.WORLDS)) for i, j in combinations(range(n), 2))
+    pairs = len(cfg.WORLDS) * n * (n - 1) // 2
     noisy = int(np.abs(null).argmax())
     gap = np.abs(estimates[:, :, :n].mean(axis=0) - averages).max()
     lines = [
@@ -52,11 +62,13 @@ def report(folder, estimates, truth, loss, best, overlap):
         "", f"Risk finished within **{behind.max():.1f} stays per {cfg.SCALE:,} offers** of the "
         f"highest simulated mean among the seven lists in every world at {cfg.CALLS} calls per month. "
         "This comparison uses unrounded means and the invented effects. "
-        "The [proposal](../DECISIONS.md) to draw 100 calls from the highest-risk 120 was not tested.",
-        "", f"**One lottery can't separate the rules.** {zero} of {lo.size} lottery intervals "
-        f"include zero. Averaged over {cfg.REPEATS:,} lotteries, the estimate comes within "
-        f"{gap:.1f} of the truth for every rule and world. All rules share the same lotteries, "
-        "so their errors can move together. In world C, where no call helps, "
+        "The [proposal](../DECISIONS.md) to draw 100 calls from the highest-risk 120 was not tested. "
+        "[It would have to run for years](draw.md).",
+        "", f"**One lottery can't separate the rules.** Two lists are compared inside the same lottery, "
+        f"because their errors move together. In {tied} of {pairs} such differences the middle 95% of the "
+        f"lotteries includes zero ([against risk](#against-risk-in-one-lottery)). "
+        f"Averaged over {cfg.REPEATS:,} lotteries, the estimate comes within "
+        f"{gap:.1f} of the truth for every rule and world. In world C, where no call helps, "
         f"the average farthest from zero is {null[noisy]:.1f} ({rules[noisy]}). Treat a difference in "
         "simulated truth as a property of the chosen formulas and this group of members.", "",
         "![Four worlds comparing mean lottery estimates with simulated truth](lists.png)", "",
@@ -72,6 +84,13 @@ def report(folder, estimates, truth, loss, best, overlap):
         cells = " | ".join(f"{value:.1f}" for value in loss[:, :, i].mean(axis=0))
         lines.append(f"| {rule} | {cells} | **{worst[i]:.1f}** |")
     lines += [
+        "", "## Against risk in one lottery", "",
+        f"The estimate for a rule minus the estimate for risk in the same lottery, per {cfg.SCALE:,} offers. "
+        f"Values are means with the middle 95% of the {cfg.REPEATS:,} differences in brackets. "
+        "Above zero favors the rule.", "",
+        "| Rule minus risk | " + " | ".join(cfg.WORLDS) + " |",
+        "| --- |" + " ---: |" * len(cfg.WORLDS),
+        *(f"| {rules[i]} | " + " | ".join(summary(col) for col in against[:, :, i].T) + " |" for i in others),
         "", "## Lottery estimates and truth", "",
         f"All entries are per {cfg.SCALE:,} offers. Values are means with the middle 95% of "
         f"{cfg.REPEATS:,} repeated lotteries in brackets. Each repeat redraws the schedules, offers, "

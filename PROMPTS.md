@@ -107,3 +107,18 @@ Prepared the local tools for the unbilled project and kept Terraform apply on ho
 > The plan is right: three new datasets, raw, clean and marts, and nothing else. Yes, apply it. Billing is now disabled for this project, so it is a BigQuery sandbox. Then load the raw tables, run the SQL there, compare all nine tables with DuckDB and commit results/bigquery.md. If Google asks for billing or an upgrade, stop and tell me.
 
 Applied the approved plan, loaded the three raw tables once and ran the SQL in BigQuery. [All nine row counts and checksums matched DuckDB](results/bigquery.md).
+
+## 2026-12-28 18:06 UTC−05:00
+
+> Read data/care-call-ranking-review\.patch. It repairs the seven points of the read-only review and was tested on a clean copy of commit e3adb5a. Messages like "does not exist in index" for the three new files are normal.\
+> \
+> 1\. Apply it: git apply --3way --index data/care-call-ranking-review\.patch\
+> 2\. Run python pipeline/draw\.py and python pipeline/lists.py. results/draw\.md, results/lists.md and results/lists.png must come out unchanged. If not, show me the difference and stop.\
+> 3\. BigQuery: in the project care-call-ranking delete only the six tables of the datasets clean and marts, and the file data/cloud/made.json. Leave the raw tables. Then run python pipeline/cloud.py care-call-ranking. The record now names the project and the exact SQL.\
+> 4\. Run all tests. There are 52 now.\
+> 5\. Read the changed text in README.md, DECISIONS.md and docs/ against the results. If a sentence is wrong, tell me before you commit.\
+> 6\. Add this prompt to PROMPTS.md, commit as "Answer the review: paired differences, length of the monthly draw, data limits, BigQuery record", and stop before publication.\
+> \
+> Drafted with Claude
+
+Applied the review patch, reproduced all three outputs, rebuilt the six derived BigQuery tables and checked all nine against DuckDB. All 52 tests passed.

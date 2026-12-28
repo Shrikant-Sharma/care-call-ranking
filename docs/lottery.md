@@ -12,7 +12,7 @@ In each repeat, each member independently draws one of four calendar phases. A m
 
 Call a product gapped if there were at least two known fills in the prior year and the last day supplied was at least 30 days before the observable cutoff. The cutoff is 45 days before ranking. One such product sets the gap flag. A missing refill could reflect other circumstances, including a change in drug coverage.
 
-Start the answer probability at 46%. Add 20 percentage points for at least three visits in the previous year and 12 points for any recorded drug coverage. Subtract 12 points for a gap and 10 for any emergency visit that year. Draw one answer per offer. A control or unanswered offer keeps every stay.
+Start the answer probability at 46%. Add 20 percentage points for at least three visits in the previous year and 12 points for any recorded drug coverage. Subtract 12 points for a gap and 10 for any emergency visit that year, which [in these files](data.md#definitions) always led to a hospital stay. Draw one answer per offer. A control or unanswered offer keeps every stay.
 
 For an answered offer, independently remove each recorded stay starting in the next 90 days with the probability below. A stay therefore disappears with marginal probability equal to the answer probability times the gain. No new stays can appear. The same uniforms are reused across worlds to compare like with like.
 

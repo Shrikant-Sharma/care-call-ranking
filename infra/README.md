@@ -21,7 +21,7 @@ python -m pip install -r infra/requirements.txt
 python pipeline/cloud.py $project
 ```
 
-Check the project and the three new datasets before you say yes to `apply`. The script needs `data/care.duckdb` from `python run_all.py`. It loads the three raw tables as Parquet, runs the files in `sql/`, compares each table's row count and checksum with DuckDB and writes `results/bigquery.md` on success. To conserve the sandbox allowance, it checks existing tables without loading them again.
+Check the project and the three new datasets before you say yes to `apply`. The script needs `data/care.duckdb` from `python run_all.py`. It loads the three raw tables as Parquet, runs the files in `sql/`, compares each table's row count and checksum with DuckDB and writes `results/bigquery.md` on success. To conserve the sandbox allowance, it keeps the tables that it already made. `data/cloud/made.json` records which project and which SQL each table came from. If a table came from anything else, the script stops and names it. Remove that table and start again.
 
 ## Take it down
 

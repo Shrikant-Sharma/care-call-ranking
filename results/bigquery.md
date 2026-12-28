@@ -2,7 +2,7 @@
 
 All people are synthetic. These are totals of the CMS files only.
 
-The files in [sql/](../sql) ran unchanged in a BigQuery sandbox, a Google Cloud project without billing (2026-12-28). [Terraform](../infra/main.tf) had made its datasets. The 6 statements read 709 MB and took 28 seconds in all. **Row counts and checksums matched DuckDB for every table.**
+The files in [sql/](../sql) ran unchanged in a BigQuery sandbox, a Google Cloud project without billing (2026-12-28). [Terraform](../infra/main.tf) had made its datasets. The 6 statements read 709 MB and took 33 seconds in all. **Row counts and checksums matched DuckDB for every table.**
 
 | Table | Rows in DuckDB | Rows in BigQuery | All columns |
 | --- | ---: | ---: | --- |

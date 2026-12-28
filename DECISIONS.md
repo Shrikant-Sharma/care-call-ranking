@@ -18,10 +18,12 @@ No public claims data says who got a call, so its effect can't be measured there
 
 ## When I don't know the world
 
-I take the risk list. It works from the first month without an experiment, and in my four worlds it is never more than about 10 stays in 1,000 calls behind the best list.
+I take the risk list. It works from the first month without an experiment. With 100 calls a month it is never more than about 10 stays in 1,000 calls behind the best of my seven lists, in any of the four worlds.
 
-In worlds B and D, the learned list beats risk only when it is told in advance what to look for. In real life nobody can tell it that.
+In worlds B and D, with 100 calls, the learned list beats risk only when it is told in advance what to look for. In real life nobody can tell it that. With 50, 150 or 200 calls it sometimes wins there without the hint, but by 5 stays in 1,000 calls at most.
 
 ### My proposal for measuring the effect
 
-I also keep measuring. Each month I take the 120 people at highest risk and draw the 100 calls among them. The 20 who are left out show what happens without a call. One year of that is not enough for a plan this small, so the draw has to go on. Drafted with Claude.
+I also keep measuring. Each month I take the 120 people at highest risk and draw the 100 calls among them. The 20 who are left out show what happens without a call. All 120 then wait 90 days before they can be drawn again, the 20 too, so that their 90 days stay free of calls.
+
+For a plan this small that is slow. By [my arithmetic](results/draw.md) it takes more than ten years to find the effect in any of my worlds. After one year, only a very large effect would show. Drawing the 100 calls from 200 people takes about five to eight years in worlds A and B, but it gives up about 30 avoided stays in 1,000 calls. So a quick answer needs a larger plan, or several plans that draw together. Drafted with Claude.

@@ -6,7 +6,7 @@ from pathlib import Path
 import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
-from cloud import MADE, ROOT, fingerprint, whole
+from cloud import MADE, ROOT, fingerprint, keep, source, whole
 
 TABLE = """CREATE TABLE t AS SELECT * FROM (VALUES
     (-101::BIGINT, DATE '2022-01-01', 12.50::DECIMAL(16,2), 'carrier', true, 3),
@@ -40,6 +40,18 @@ class TestCloud(unittest.TestCase):
         # GoogleSQL returns bytes from MD5 and needs TO_HEX. DuckDB returns the same hex text.
         self.assertEqual(whole("kind", "VARCHAR", True).replace("TO_HEX(MD5(kind))", "md5(kind)"),
                          whole("kind", "VARCHAR", False))
+
+    def test_a_table_of_unknown_origin_stops_the_run(self):
+        ours = source("project-a", "CREATE TABLE t AS SELECT 1")
+        made = {"t": {"source": ours}}
+        self.assertTrue(keep("t", True, made, ours))
+        self.assertFalse(keep("t", False, made, ours))
+        self.assertFalse(keep("t", False, {}, ours))
+        for other in (source("project-b", "CREATE TABLE t AS SELECT 1"), source("project-a", "CREATE TABLE t AS SELECT 2")):
+            with self.assertRaises(SystemExit):
+                keep("t", True, made, other)
+        with self.assertRaises(SystemExit):
+            keep("t", True, {}, ours)
 
     def test_each_sql_file_makes_the_tables_compared(self):
         self.assertEqual(list(MADE), sorted(path.name for path in (ROOT / "sql").glob("*.sql")))

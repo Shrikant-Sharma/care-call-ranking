@@ -23,7 +23,7 @@ if sample:
     os.environ["CARE_DB"] = str(ROOT / "data" / "sample.duckdb")
 else:
     os.environ.pop("CARE_DB", None)
-    steps += [["pipeline/risk.py"], ["pipeline/lists.py"], ["pipeline/page_data.py"]]
+    steps += [["pipeline/risk.py"], ["pipeline/lists.py"], ["pipeline/draw.py"], ["pipeline/page_data.py"]]
 steps.append(["-m", "unittest", "discover", "-s", "tests"])
 
 for step in steps:

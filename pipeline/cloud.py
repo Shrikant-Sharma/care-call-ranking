@@ -2,10 +2,11 @@
 
 Needs the three datasets from infra/ and a personal sign-in. See infra/README.md.
     python pipeline/cloud.py YOUR-PROJECT-ID
-Only totals are written to results/. To conserve the sandbox allowance,
-a table that already exists is checked again without reloading it.
+Only totals are written to results/. To conserve the sandbox allowance, a table
+that this version of sql/ already made in the same project is not made again.
 """
 import argparse
+import hashlib
 import json
 
 import duckdb
@@ -47,6 +48,19 @@ def fingerprint(table, columns, cloud):
     # Squaring makes it matter which values stand together in one row.
     return (f"SELECT COUNT(*) AS n, SUM(MOD(r * r, 1000000009)) AS total "
             f"FROM (SELECT MOD({row}, 1000000007) AS r FROM {table}) AS numbers")
+
+
+def source(project, statement):
+    """Names the project and the exact SQL that made a table."""
+    return hashlib.sha256(f"{project}\n{statement}".encode()).hexdigest()
+
+
+def keep(name, exists, made, wanted):
+    """True for a table that this SQL made in this project. A table of any other origin stops the run."""
+    if exists and made.get(name, {}).get("source") != wanted:
+        raise SystemExit(f"{name} already exists, but data/cloud/made.json does not show that this project "
+                         "and this version of sql/ made it. Remove the table there and start again.")
+    return exists
 
 
 def load(db, client, bigquery, name, folder):
@@ -107,11 +121,12 @@ def run(project):
         for script, names in MADE.items():
             text = (ROOT / "sql" / script).read_text(encoding="utf-8")
             for name, statement in zip(names, duckdb.extract_statements(text), strict=True):
-                if present(name):
+                wanted = source(project, statement.query)
+                if keep(name, bool(present(name)), made, wanted):
                     continue
                 job = client.query(statement.query)
                 job.result()
-                made[name] = dict(day=f"{job.ended:%Y-%m-%d}", bytes=job.total_bytes_processed,
+                made[name] = dict(source=wanted, day=f"{job.ended:%Y-%m-%d}", bytes=job.total_bytes_processed,
                                   seconds=(job.ended - job.started).total_seconds())
                 notes.write_text(json.dumps(made, indent=1), encoding="utf-8")
                 print("Made", name, flush=True)

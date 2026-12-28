@@ -13,9 +13,9 @@ The simulation uses a drug gap to set the chance of an answer and the gain in wo
 | C | Calls do nothing | All seven tied (0.0) | 0.0 | 0.0 | 0.0 |
 | D | A prior stay rules out gain, otherwise a drug gap helps most | Learned benefit, told about drug gaps (36.1) | 27.4 | 36.1 | 25.2 |
 
-Risk finished within **10.2 stays per 1,000 offers** of the highest simulated mean among the seven lists in every world at 100 calls per month. This comparison uses unrounded means and the invented effects. The [proposal](../DECISIONS.md) to draw 100 calls from the highest-risk 120 was not tested.
+Risk finished within **10.2 stays per 1,000 offers** of the highest simulated mean among the seven lists in every world at 100 calls per month. This comparison uses unrounded means and the invented effects. The [proposal](../DECISIONS.md) to draw 100 calls from the highest-risk 120 was not tested. [It would have to run for years](draw.md).
 
-**One lottery can't separate the rules.** 28 of 28 lottery intervals include zero. Averaged over 2,000 lotteries, the estimate comes within 4.4 of the truth for every rule and world. All rules share the same lotteries, so their errors can move together. In world C, where no call helps, the average farthest from zero is -4.1 (Risk). Treat a difference in simulated truth as a property of the chosen formulas and this group of members.
+**One lottery can't separate the rules.** Two lists are compared inside the same lottery, because their errors move together. In 84 of 84 such differences the middle 95% of the lotteries includes zero ([against risk](#against-risk-in-one-lottery)). Averaged over 2,000 lotteries, the estimate comes within 4.4 of the truth for every rule and world. In world C, where no call helps, the average farthest from zero is -4.1 (Risk). Treat a difference in simulated truth as a property of the chosen formulas and this group of members.
 
 ![Four worlds comparing mean lottery estimates with simulated truth](lists.png)
 
@@ -32,6 +32,19 @@ One way to compare the rules is to look at each rule's largest mean loss across 
 | Risk × reach | 26.3 | 40.8 | 0.0 | 31.2 | **40.8** |
 | Learned benefit, told about drug gaps | 23.0 | 32.5 | 0.0 | 21.2 | **32.5** |
 | Learned benefit, general inputs | 21.5 | 40.0 | 0.0 | 32.1 | **40.0** |
+
+## Against risk in one lottery
+
+The estimate for a rule minus the estimate for risk in the same lottery, per 1,000 offers. Values are means with the middle 95% of the 2,000 differences in brackets. Above zero favors the rule.
+
+| Rule minus risk | A | B | C | D |
+| --- | ---: | ---: | ---: | ---: |
+| By lot | -54.9 [-272.8, 173.6] | -45.2 [-271.6, 176.2] | 1.7 [-232.9, 236.0] | -18.2 [-250.0, 207.0] |
+| Spending | -10.0 [-258.6, 249.8] | -15.7 [-278.0, 246.5] | 3.7 [-261.2, 275.4] | -8.5 [-273.2, 253.1] |
+| Stay count | 10.6 [-198.6, 228.5] | -14.6 [-227.6, 204.8] | 1.0 [-223.5, 232.7] | -23.0 [-246.0, 203.6] |
+| Risk × reach | -0.4 [-79.9, 82.4] | -3.3 [-83.2, 77.3] | 0.5 [-85.1, 87.8] | -0.8 [-83.4, 83.2] |
+| Learned benefit, told about drug gaps | 2.4 [-175.1, 171.3] | 6.2 [-187.7, 187.9] | 1.7 [-227.8, 226.7] | 10.5 [-213.2, 241.7] |
+| Learned benefit, general inputs | 3.2 [-163.2, 173.7] | -3.7 [-169.6, 166.6] | 1.9 [-222.9, 224.0] | -0.2 [-219.9, 219.2] |
 
 ## Lottery estimates and truth
 

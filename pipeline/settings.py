@@ -45,6 +45,10 @@ T_PRIOR = 40.0  # pseudo-observations at the arm mean per cell
 RIDGE = 50.0    # intercept unpenalized, all other coefficients penalized
 T_WEIGHT = 0.5  # equally weight the two count predictions for both learned rules
 
+# The proposed monthly draw. Added on December 28, 2026, after the results.
+DRAW_POOLS = (120, 150, 200, 300)  # highest-risk members, of whom CALLS get a call
+DRAW_ALPHA, DRAW_POWER = 0.05, 0.8
+
 
 def reach_probability(x):
     """One Bernoulli answer per offer. No answer means no deletions."""
