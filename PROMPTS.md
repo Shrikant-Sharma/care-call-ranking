@@ -122,3 +122,16 @@ Applied the approved plan, loaded the three raw tables once and ran the SQL in B
 > Drafted with Claude
 
 Applied the review patch, reproduced all three outputs, rebuilt the six derived BigQuery tables and checked all nine against DuckDB. All 52 tests passed.
+
+## 2026-12-28 18:54 UTC−05:00
+
+> Yes, care-call-ranking may go public.\
+> \
+> 1\. Add this prompt to PROMPTS.md and commit.\
+> 2\. Do step 4 of BRIEF_2.md: create the public repository in my account with that description, those topics and that website, push main, and watch the tests on GitHub until they are green. If the download from CMS fails there, tell me.\
+> 3\. Then stop. I put the page on share.streamlit.io myself and tell you when it is online.\
+> 4\. When I say so, do step 5: open the page, compare three numbers with results/lists.md and click every link in README.md. Put the page's address in place of the line that says public hosting is pending. Commit and push.\
+> \
+> Drafted with Claude
+
+Recorded approval to publish the repository on GitHub. Shrikant will deploy the Streamlit page and confirm when it is online.
