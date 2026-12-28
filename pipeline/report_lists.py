@@ -1,0 +1,125 @@
+"""Write the aggregate comparison without exporting any member-level rows."""
+from itertools import combinations
+
+import numpy as np
+
+import settings as cfg
+from plot_lists import plot
+
+
+def summary(x):
+    low, high = np.quantile(x, cfg.QUANTILES)
+    avg = f"{x.mean():.1f}"
+    return avg if np.ptp(x) < 1e-9 else f"{avg} [{low:.1f}, {high:.1f}]"
+
+
+def report(folder, estimates, truth, loss, best, overlap):
+    rules = cfg.RULES
+    n = len(rules)
+    titles = ("Gain rises with prior stays", "Gain depends on drug gaps", "Calls do nothing",
+              "A prior stay rules out gain, otherwise a drug gap helps most")
+    plot(folder / "lists.png", estimates[:, :, :n], truth[:, :, :n])
+    averages = truth[:, :, :n].mean(axis=0)
+    worst = loss[:, :, :n].mean(axis=0).max(axis=0)
+    most_robust = int(worst.argmin())
+    null = estimates[:, 2, :n].mean(axis=0)
+    lo, hi = np.quantile(estimates[:, :, :n], cfg.QUANTILES, axis=0)
+    zero = ((lo <= 0) & (hi >= 0)).sum()
+    noisy = int(np.abs(null).argmax())
+    lines = [
+        "# Which members would make the call list?", "",
+        "All people and call effects are made up. No real calls took place. The comparison cannot "
+        "show whether outreach prevents hospital stays.", "",
+        f"With {cfg.CALLS} places per month in {cfg.TEST_YEAR}, the best of the six rules changed "
+        "with the assumed effect. The table uses the simulator's mean number of stays avoided per "
+        f"{cfg.SCALE:,} offers. Unanswered calls use a place.", "",
+        "| World | Assumption | Highest mean in the simulation | Stays avoided |",
+        "| --- | --- | --- | ---: |",
+    ]
+    for w, name in enumerate(cfg.WORLDS):
+        top = averages[w].argmax()
+        label = "All six tied" if np.ptp(averages[w]) < 1e-9 else rules[top]
+        lines.append(f"| {name} | {titles[w]} | {label} | {averages[w, top]:.1f} |")
+    lines += [
+        "", f"**The lottery is noisy.** {zero} of {lo.size} lottery intervals include zero. "
+        f"In world C the true effect is exactly zero, but the mean estimate for {rules[noisy]} "
+        f"is {null[noisy]:.1f}. Treat a difference in simulated truth as a property of the "
+        "chosen formulas and this group of members.", "",
+        "![Four worlds comparing mean lottery estimates with simulated truth](lists.png)", "",
+        "## If the world is unknown", "",
+        "One way to compare the rules is to look at each rule's largest mean loss across worlds. "
+        "Loss is the shortfall from the best possible annual schedule with hindsight, measured in "
+        f"stays per {cfg.SCALE:,} offers. **{rules[most_robust]}** had the smallest such shortfall "
+        f"({worst[most_robust]:.1f}). This criterion gives no world a probability.", "",
+        "| Rule | A loss | B loss | C loss | D loss | Largest loss |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for i, rule in enumerate(rules):
+        cells = " | ".join(f"{value:.1f}" for value in loss[:, :, i].mean(axis=0))
+        lines.append(f"| {rule} | {cells} | **{worst[i]:.1f}** |")
+    lines += [
+        "", "## Lottery estimates and truth", "",
+        f"All entries are per {cfg.SCALE:,} offers. Values are means with the middle 95% of "
+        f"{cfg.REPEATS} repeated lotteries in brackets. Each repeat redraws the schedules, offers, "
+        "answers and removals, refits the reach and benefit models, and redraws the random lists. "
+        "Members and recorded claims stay fixed. These intervals describe variation between repeats. "
+        "A single number means the value did not vary.", "",
+        "Truth is the expected number of recorded stays removed for the selected people. "
+        "It uses the known simulated chance of an answer times the gain for each existing stay. "
+        "The hindsight schedule maximizes this sum jointly across the year under the same monthly "
+        "capacity and 90-day wait. It knows future stays, so it is an upper bound.", "",
+    ]
+    for w, name in enumerate(cfg.WORLDS):
+        lines += [
+            f"### {name} · {titles[w]}", "",
+            f"The hindsight schedule reaches **{best[w]:.1f}**.", "",
+            "| Rule | Lottery estimate | Truth | Loss against hindsight |",
+            "| --- | ---: | ---: | ---: |",
+        ]
+        for i, rule in enumerate(rules):
+            cells = " | ".join(summary(a[:, w, i]) for a in (estimates, truth, loss))
+            lines.append(f"| {rule} | {cells} |")
+        lines.append("")
+    lines += [
+        "## Names in common", "",
+        "The average monthly number of shared names out of 100 compares lists for the same month "
+        "in the same repeat. Each policy keeps its own call history. Pairwise counts can change "
+        "even when the rules agree about who is at high risk.", "",
+        "| Lists compared | A | B | C | D |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+    for i, j in combinations(range(n), 2):
+        cells = " | ".join(summary(col) for col in overlap[:, :, i, j].T)
+        lines.append(f"| {rules[i]} and {rules[j]} | {cells} |")
+    lines += [
+        "", "## How the benefit models compare", "",
+        "The sixth rule averages the two models' predicted counts in each arm before ranking. "
+        "Here is what each would have achieved on its own, in simulated stays avoided per 1,000 offers. "
+        "Both use the same training lotteries. Neither sees the test outcomes.", "",
+        "| Prediction method | A | B | C | D |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+    for i, label in enumerate(("Equal blend", "Separate arm models", "One model with offer"), start=n-1):
+        cells = " | ".join(summary(col) for col in truth[:, :, i].T)
+        lines.append(f"| {label} | {cells} |")
+    lines += [
+        "", "## How the comparison works", "",
+        "- Models learn on training members through 2020. The 2022 test members never enter a fit. "
+        "Spending and stay count use the previous 12 months. Spending breaks ties in stay count. "
+        "Risk is the [boosted tree probability](risk.md). Risk × reach multiplies it by the chance "
+        "of answering learned from offers in the training lottery.", "",
+        "- Each rule starts in January with an empty call history and selects from all eligible "
+        "test members, regardless of their inclusion in the evaluation lottery. An offer blocks "
+        "the member for 90 days. A member can return on day 90. Recorded histories stay fixed.", "",
+        "- To estimate a list's effect, start with the two predicted counts for each selected "
+        "member-month, control minus offer. For a control in the test lottery, add "
+        "`8 × (observed stays − predicted control stays)`. For an offered member, subtract "
+        "`8 × (observed stays − predicted offered stays)`. The weight is eight "
+        "because each arm observes one eighth of eligible windows on average. Only about 150 of "
+        "1,200 list entries per arm supply this correction. A few repeated stays can move the estimate substantially.", "",
+        "- Average these corrected differences over the entire list and multiply by 1,000. "
+        "Keep negative estimates. Only after all lists and lottery estimates are complete does the "
+        "comparison use the hidden truth. See the [lottery design](../docs/lottery.md) and "
+        "[frozen settings](../pipeline/settings.py).",
+    ]
+    (folder / "lists.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

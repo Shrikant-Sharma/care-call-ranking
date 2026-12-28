@@ -4,3 +4,4 @@ pandas==2.3.3
 scikit-learn==1.8.0
 scipy==1.17.1
 matplotlib==3.10.8
+threadpoolctl==3.6.0
