@@ -2,6 +2,8 @@
 import numpy as np
 from sklearn.metrics import average_precision_score
 
+from settings import LOT_DRAWS, LOT_SEED
+
 BANDS = np.array([0, .025, .05, .10, .20, 1.01])
 
 
@@ -40,6 +42,16 @@ def assess(panel, days, ranking, probability, target, starts, total):
     return out
 
 
+def lottery(panel, days, probability, target, starts, total, rng, draws):
+    # A resampled member may appear twice. Give each copy its own lottery ticket.
+    rows = panel[panel >= 0]
+    tickets = np.full_like(panel, -1)
+    tickets[panel >= 0] = np.arange(len(rows))
+    stats = [assess(tickets, days, rng.random(len(rows)), probability[rows],
+                    target[rows], starts[rows], total) for _ in range(draws)]
+    return {key: np.mean([draw[key] for draw in stats]) for key in stats[0]}
+
+
 def compare(test, scores, unique, seed, repeats):
     days = np.sort(test.rank_day.unique())
     members = np.random.default_rng(seed).permutation(np.unique(test.member_id))
@@ -51,12 +63,17 @@ def compare(test, scores, unique, seed, repeats):
     y, starts = test.target.to_numpy(), test.stay_starts.to_numpy()
     records = {name: [] for name in scores}
     rng = np.random.default_rng(seed + 1)
+    lots = np.random.default_rng(LOT_SEED)
     for i in range(repeats + 1):
         # Paired draws preserve history and let every method see the same people.
         pick = np.arange(len(members)) if i == 0 else rng.integers(len(members), size=len(members))
         sample = panel[:, pick]
         for name, (ranking, prob) in scores.items():
-            stats = assess(sample, days, ranking, prob, y, starts, totals[pick].sum())
+            if ranking is None:
+                stats = lottery(sample, days, prob, y, starts, totals[pick].sum(),
+                                lots, LOT_DRAWS if i == 0 else 1)
+            else:
+                stats = assess(sample, days, ranking, prob, y, starts, totals[pick].sum())
             records[name].append(stats)
         if i % 100 == 0:
             print(f"Member resamples {i}/{repeats}", flush=True)
@@ -94,7 +111,7 @@ def write_report(path, sizes, tuning, report):
         f"For {model['precision'][0]:.1%} of the model's list entries, the member had at least one stay "
         "in the following 90 days.", "",
     ]
-    for name in ("Spending", "Stay count"):
+    for name in ("Spending", "Stay count", "Visits"):
         delta = model["hits"] - series[name]["hits"]
         lo, hi = np.quantile(delta[1:], [.025, .975])
         if lo > 0:
@@ -109,6 +126,8 @@ def write_report(path, sizes, tuning, report):
     lines += [
         f"Brackets show 95% percentile intervals from {repeats:,} paired resamples of whole test members. "
         "Each resample replays the rankings and waiting periods. Intervals hold the fitted models fixed.", "",
+        f"By lot averages {LOT_DRAWS} independent draws, each with a fresh random order every month. "
+        "Its interval uses a new draw for each member resample and shows the uncertainty of a single lottery.", "",
         "## Monthly calls with a 90-day wait", "",
         "A member returns to the list after 90 days. January starts with no earlier calls. "
         "The outcome window starts on the ranking date and lasts 90 days. Windows for a called member cannot overlap.", "",
@@ -116,7 +135,8 @@ def write_report(path, sizes, tuning, report):
         "| --- | ---: | ---: | ---: | ---: |",
     ]
     for name, s in series.items():
-        lines.append(f"| {name} | {s['calls'][0]:,} | {interval(s['hits'], ',.0f')} | "
+        count = ",.1f" if name == "By lot" else ",.0f"
+        lines.append(f"| {name} | {s['calls'][0]:,.0f} | {interval(s['hits'], count)} | "
                      f"{interval(s['capture'])} | {interval(s['precision'])} |")
     lines += [
         "", "## Top 100 and top 500 before the waiting period", "",
@@ -127,8 +147,9 @@ def write_report(path, sizes, tuning, report):
         "| --- | ---: | ---: | ---: | ---: |",
     ]
     for name, s in series.items():
-        lines.append(f"| {name} | {interval(s['top'], ',.0f')} | {interval(s['top_recall'])} | "
-                     f"{interval(s['wide'], ',.0f')} | {interval(s['wide_recall'])} |")
+        count = ",.1f" if name == "By lot" else ",.0f"
+        lines.append(f"| {name} | {interval(s['top'], count)} | {interval(s['top_recall'])} | "
+                     f"{interval(s['wide'], count)} | {interval(s['wide_recall'])} |")
     lines += [
         "", "## Ranking and probability accuracy", "",
         f"The observed share of positive member-months was {interval(model['actual'])}. "
@@ -165,9 +186,10 @@ def write_report(path, sizes, tuning, report):
     lines += [
         "", "Both models used the [same history](../docs/data.md) with a 45-day claims delay. "
         "Missing time since discharge was set beyond its window. Inputs used log(1 + value) and logistic regression also standardized them. "
-        "The two simple rules rank by 12-month recorded spending and stay count. For calibration alone, "
-        "a monotone curve fit on training members maps each rule to a probability. "
-        "A seeded member shuffle resolves ties without using outcomes.", "",
+        "Spending, stay count and visits use the previous 12 months, highest first. "
+        "Higher spending breaks stay count ties for the lists and AP. A seeded member shuffle resolves remaining list ties. "
+        "For calibration, a monotone curve fit on training members maps each rule's primary measure to a probability. "
+        "By lot assigns everyone the training group's observed rate.", "",
         "The highest May–August AP within each model family chose its settings. Models remained fit on training members only.", "",
         "| Model | Setting | May–August 2021 AP | Full 2021 AP |",
         "| --- | --- | ---: | ---: |",

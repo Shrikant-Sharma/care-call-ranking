@@ -1,6 +1,6 @@
 # Prompt log
 
-Shrikant Sharma developed the plan. Claude helped draft [BRIEF.md](BRIEF.md) on December 27, 2026. Shrikant then read and edited it.
+Shrikant Sharma developed the plan. Claude helped draft [BRIEF.md](BRIEF.md) on December 27, 2026.
 
 ## 2026-12-27 19:57 UTC−05:00 (logged locally)
 
@@ -21,3 +21,27 @@ Recorded the reason for delaying claims before including them in the ranking.
 > There are only 100 places. Without a wait, the same sickest people would fill the list every month and others would never get a call. A call also needs time to work, and I count hospital stays in the 90 days after it. A second call in that time would blur which call made the difference. It also spares people from being called too often.
 
 Recorded the reason for the waiting period between calls.
+
+## 2026-12-27 20:33 UTC−05:00
+
+> Do steps 5 and 6 of BRIEF.md with all the data in DuckDB, one commit each. Keep the Google sign-in and terraform apply on hold.\
+> \
+> First three small repairs:\
+> 1\. DECISIONS.md, first line: "Shrikant Sharma's reasons, drafted with Claude".\
+> 2\. BRIEF.md and PROMPTS.md: take out the words that say I read and changed or edited the brief.\
+> 3\. results/risk.md: add two rows, "Visits" (most visits in the last 12 months) and "By lot" (average of 200 draws). Break ties in the stay count by spending.\
+> \
+> For step 5:\
+> \- Draw a member at most once in 90 days, offered or not, so that no two windows of one member overlap.\
+> \- A call can only take away stays that the data has: each stay in the window disappears with the chance of being reached times the gain. Without a call the data stays as it is.\
+> \- Learn on the training members through 2020. Compare the lists on the 2022 test members, whom the learner never saw.\
+> \- Learn the chance of being reached from the lottery too.\
+> \- Add a fourth world, D: people with a stay in the last 12 months gain nothing; people with a gap in their drugs and no stay gain most.\
+> \- Write all settings into one file and commit it before you see any result. Don't change them afterwards.\
+> \
+> My reason for decision 4, word for word:\
+> "No public claims data says who got a call, so its effect can't be measured there. I make the effect up, write the formula down, and run it in four worlds, one of them with no effect at all. That can't show whether calls work. It shows which way of choosing people holds up when I don't know how calls work, and it lets me check every estimate against a truth I know. Drafted with Claude."\
+> \
+> Stop at the question in step 6. I'll answer it tomorrow.
+
+Corrected the credits and risk comparison, froze the lottery settings and compared six lists in four worlds.

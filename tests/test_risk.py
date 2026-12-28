@@ -8,11 +8,41 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
-from evaluate import replay
-from risk import check_timing, features, FEATURES, split
+from evaluate import assess, lottery, replay
+from risk import check_timing, features, FEATURES, rankings, split
+from settings import LOT_DRAWS, LOT_SEED
 
 
 class TestRisk(unittest.TestCase):
+    def test_stay_ties_visits_and_random_probabilities(self):
+        rows = pd.DataFrame({key: np.zeros(4) for key in FEATURES})
+        rows["target"] = [0, 1, 0, 0]
+        rows["stays_12"] = [1, 1, 0, 1]
+        rows["spend_12"] = [10, 20, 5000, 10]
+        rows["visits_12"] = [4, 3, 1, 2]
+        scores = rankings(rows, rows, {})
+        stay = scores["Stay count"][0]
+        panel = np.arange(4).reshape(1, 4)
+        calls, top, wide = replay(panel, [0], stay, batch=1, shortlist=3)
+        self.assertEqual(calls.tolist(), [1])
+        self.assertEqual(top.tolist(), [1])
+        self.assertEqual(wide.tolist(), [1, 0, 3])
+        self.assertEqual(stay[0], stay[3])
+        self.assertEqual(scores["Visits"][0].tolist(), [4, 3, 1, 2])
+        self.assertIsNone(scores["By lot"][0])
+        np.testing.assert_allclose(scores["By lot"][1], .25)
+
+    def test_lottery_averages_independent_rankings(self):
+        panel = np.arange(120).reshape(1, 120)
+        target = np.arange(120) % 3 == 0
+        p = np.full(120, .25)
+        self.assertEqual(LOT_DRAWS, 200)
+        result = lottery(panel, [0], p, target, target, 40, np.random.default_rng(LOT_SEED), LOT_DRAWS)
+        rng = np.random.default_rng(LOT_SEED)
+        trials = [assess(panel, [0], rng.random(120), p, target, target, 40) for _ in range(LOT_DRAWS)]
+        for key in ("hits", "ap", "precision", "capture", "top_recall", "wide_recall"):
+            self.assertAlmostEqual(result[key], np.mean([trial[key] for trial in trials]))
+
     def test_whole_members_in_separate_years(self):
         rows = pd.DataFrame({
             "member_id": np.repeat(np.arange(50), 4),

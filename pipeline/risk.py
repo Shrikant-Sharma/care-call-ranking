@@ -16,9 +16,10 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from evaluate import compare, write_report
+from settings import RISK_BOOTSTRAPS, SPLIT_SEED, SPLIT_TENTHS, TEST_YEAR, TRAIN_THROUGH
 
 ROOT = Path(__file__).resolve().parents[1]
-SEED = 812
+SEED = SPLIT_SEED
 FEATURES = [f"{name}_{months}" for months in (3, 12) for name in (
     "spend", "visits", "ed", "stays", "recency", "drugs", "drug_days", "conditions"
 )]
@@ -27,9 +28,9 @@ FEATURES = [f"{name}_{months}" for months in (3, 12) for name in (
 def split(frame):
     # Assign whole histories first, then intersect each group with its scoring years.
     members = np.random.default_rng(SEED).permutation(np.unique(frame.member_id))
-    train, valid, test = np.split(members, [len(members)*6//10, len(members)*8//10])
+    train, valid, test = np.split(members, [len(members)*n//10 for n in SPLIT_TENTHS])
     year = frame.rank_date.dt.year
-    masks = (year <= 2020, year == 2021, year == 2022)
+    masks = (year <= TRAIN_THROUGH, year == TRAIN_THROUGH + 1, year == TEST_YEAR)
     return [frame.loc[mask & frame.member_id.isin(group)].reset_index(drop=True)
             for mask, group in zip(masks, (train, valid, test))]
 
@@ -73,13 +74,22 @@ def train_models(train, valid, tuning_months):
     return fitted, tuning
 
 
+def stay_score(rows):
+    # Dense ranks preserve the order of (stays, spending) and leave exact ties tied.
+    pairs = rows[["stays_12", "spend_12"]].to_numpy()
+    return np.unique(pairs, axis=0, return_inverse=True)[1].ravel()
+
+
 def rankings(train, test, fitted):
     # Keep the raw ordering for simple rules. Learn a monotone mapping on
     # training members solely to put them on a probability scale for calibration.
     predictions = {}
-    for name, col in (("Spending", "spend_12"), ("Stay count", "stays_12")):
+    for name, col in (("Spending", "spend_12"), ("Stay count", "stays_12"), ("Visits", "visits_12")):
         mapping = IsotonicRegression(out_of_bounds="clip").fit(train[col], train.target)
-        predictions[name] = (test[col].to_numpy(), mapping.predict(test[col]))
+        rank = stay_score(test) if name == "Stay count" else test[col].to_numpy()
+        predictions[name] = (rank, mapping.predict(test[col]))
+    # A lottery has no individual probability estimate. Its order is redrawn in compare.
+    predictions["By lot"] = (None, np.full(len(test), train.target.mean()))
     x = features(test)
     for name, model in fitted.items():
         probability = model.predict_proba(x)[:, 1]
@@ -109,7 +119,7 @@ def main():
     print("Member-months per split", [row[2] for row in sizes], flush=True)
     fitted, tuning = train_models(train, valid, tuning_months)
     scores = rankings(train, test, fitted)
-    report = compare(test, scores, unique, seed=SEED, repeats=500)
+    report = compare(test, scores, unique, seed=SEED, repeats=RISK_BOOTSTRAPS)
     write_report(ROOT / "results" / "risk.md", sizes, tuning, report)
 
 

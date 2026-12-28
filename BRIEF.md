@@ -2,7 +2,7 @@
 
 For Codex. Read the whole file before writing anything. Then do the steps in order, one commit for each step, and wait where it says STOP.
 
-How this brief came about: drafted on December 27, 2026 with an AI assistant (Claude) from my plan, then read and changed by me. Say so in PROMPTS.md.
+How this brief came about: drafted on December 27, 2026 with an AI assistant (Claude) from my plan. Say so in PROMPTS.md.
 
 ## The goal
 

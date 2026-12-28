@@ -1,6 +1,4 @@
-# Decisions
-
-Shrikant Sharma's reasons, in his own words.
+Shrikant Sharma's reasons, drafted with Claude
 
 ## Make one list of 100 on the first of each month
 
@@ -13,3 +11,7 @@ On the ranking day, a health plan sees only the claims that have reached it. A v
 ## Leave at least 90 days between calls
 
 There are only 100 places. Without a wait, the same sickest people would fill the list every month and others would never get a call. A call also needs time to work, and I count hospital stays in the 90 days after it. A second call in that time would blur which call made the difference. It also spares people from being called too often.
+
+## Simulate the effect of a call
+
+No public claims data says who got a call, so its effect can't be measured there. I make the effect up, write the formula down, and run it in four worlds, one of them with no effect at all. That can't show whether calls work. It shows which way of choosing people holds up when I don't know how calls work, and it lets me check every estimate against a truth I know. Drafted with Claude.
