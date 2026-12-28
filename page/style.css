@@ -1,0 +1,53 @@
+[data-testid="stMainBlockContainer"] {max-width: 1000px; padding: 3.8rem 2rem 4rem;}
+.care {color:#18313d; font-size:16px; line-height:1.45}
+.care .notice {font-size:14px; color:#03695c; font-weight:600; padding-left:10px; border-left:3px solid #0a8979}
+.care h1, .care h2 {font-family: Georgia,serif; font-weight:normal; letter-spacing:-.035em;
+    line-height:1.09; padding:0; margin:0 0 .45rem; color:#142e3b}
+.care h1 {font-size:clamp(2.25rem,6vw,3.5rem); margin-top:1rem}
+.care h2 {font-size:clamp(1.65rem,4vw,2.1rem)}
+.care p {color:#435e6b; margin:0 0 .45rem; line-height:1.5; font-size:1rem}
+.care .assumption {background:#ecf6f2; color:#144e46; padding:12px 16px; margin-bottom:1.6rem; border-radius:7px}
+.care table {width:100%; border-collapse:collapse; table-layout:fixed; font-size:15px;
+    font-variant-numeric:tabular-nums; margin:1rem 0 .8rem; line-height:1.3}
+.care :is(td,th) {border:0; border-bottom:1px solid #dae4e5; padding:10px 5px;
+    text-align:right; font-weight:400; vertical-align:middle; overflow-wrap:anywhere}
+.care th:first-child {text-align:left; padding-left:0; width:30%; font-weight:600}
+.care thead th {font-size:13px; color:#476470; font-weight:600; border-bottom:1px solid #9ab0b9}
+.care small {display:block; color:#496473; font-size:13px; font-weight:400; margin-top:2px}
+.care .scores th:nth-child(2) {width:30%; color:#00665c}
+.care .scores th:nth-child(3) {width:17%; color:#a23d09}
+.care .truth {display:flex; align-items:center; gap:10px; color:#04675c}
+.care .truth strong {min-width:3.2em}
+.care .track {width:100%; height:9px; background:#ecf3f2; border-radius:2px}
+.care .track i {display:block; background:#117e71; height:100%; border-radius:2px}
+.care .lottery {color:#a23d09; font-weight:600}
+.care .range {color:#506b78; font-size:14px}
+.care .fine {font-size:14px; line-height:1.5; color:#506872}
+.care.member {margin-top:1.3rem}
+.care .eyebrow {text-transform:uppercase; letter-spacing:.08em; color:#00675c; font-weight:700; font-size:12px; margin-bottom:.65rem}
+.care .example :is(td,th):last-child {width:52%; text-align:left; padding-left:2.1rem}
+.care .called {color:#00675c; font-weight:700}
+@media (max-width: 680px) {
+  [data-testid="stMainBlockContainer"] {padding:3.6rem 1rem 2rem}
+  .care .notice, .care .fine {font-size:13px}
+  .care p {font-size:15px}
+  .care table {font-size:14px}
+  .care th:first-child {width:45%}
+  .care small {font-size:12px}
+  .care .scores th:nth-child(2) {width:25%; padding-inline:0; font-size:12px}
+  .care .scores th:nth-child(3) {width:30%}
+  .care .track, .care .scores thead th:last-child {display:none}
+  .care .truth {justify-content:flex-end}
+  .care .scores tbody tr, .care .example tbody tr {display:grid; grid-template-columns:45% 25% 30%;
+    border-bottom:1px solid #dae4e5; padding:10px 0; align-items:center}
+  .care :is(.scores,.example) tbody :is(td,th) {border:0; padding:0 4px 0 0; width:auto}
+  .care .scores tbody th {grid-row:span 2}
+  .care .scores .range {grid-column:2/-1; font-size:12px; padding-top:3px}
+  .care .scores .range:before {content:"95% · "}
+  .care .scores thead, .care .example thead {display:table; width:100%; table-layout:fixed}
+  .care :is(.scores,.example) tbody {display:block}
+  .care .example thead th:last-child {display:none}
+  .care .example tbody tr {grid-template-columns:65% 35%; row-gap:6px}
+  .care .example td.reason:last-child {grid-column:1/-1; width:auto; padding:0; color:#405d6b; line-height:1.4}
+  .care .example th:first-child {width:auto}
+}

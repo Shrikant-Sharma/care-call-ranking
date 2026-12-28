@@ -24,6 +24,7 @@ crash*.log
 *.key
 *.p12
 *.json
+!results/page.json
 .gcloud/
 credentials*
 secrets.toml
