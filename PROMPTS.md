@@ -135,3 +135,12 @@ Applied the review patch, reproduced all three outputs, rebuilt the six derived 
 > Drafted with Claude
 
 Recorded approval to publish the repository on GitHub. Shrikant will deploy the Streamlit page and confirm when it is online.
+
+## 2026-12-28 19:26 UTC−05:00
+
+> The page is online: https\://care-call-ranking.streamlit.app/\
+> Do step 4 of my last text now. Put this address into README.md, where it says that public hosting is pending. Add this prompt to PROMPTS.md, commit, push, and watch the tests.\
+> \
+> Drafted with Claude
+
+Checked three live results against [the report](results/lists.md), followed every README link and added the [live page](https://care-call-ranking.streamlit.app/) beside the local instructions.

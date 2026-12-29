@@ -2,7 +2,7 @@
 
 A health plan's nurses can call 100 members a month. Who should get those calls? This project compares seven ways to choose using synthetic Medicare claims from CMS. **All members are made up.**
 
-[Run the page locally](#run-it) with the saved results. Public hosting is pending.
+[Open the live page](https://care-call-ranking.streamlit.app/) or [run it locally](#run-it) with the saved results.
 
 ## Do members at highest risk have the most to gain?
 
